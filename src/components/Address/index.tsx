@@ -152,7 +152,7 @@ const Address: React.FC = () => {
       <div className="flex flex-col lg:flex-row min-h-[600px]">
         {/* Map Section */}
         <div className="lg:w-1/2 h-64 lg:h-auto relative">
-          <div ref={mapRef} className="w-full h-full" />
+          {/* <div ref={mapRef} className="w-full h-full" /> */}
           
           {/* Map Controls */}
           <div className="absolute top-4 right-4 bg-white rounded shadow-md">

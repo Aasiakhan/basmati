@@ -161,7 +161,7 @@ const Footer = () => {
       {/* Back to Top Button */}
       <button
         onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-        className="fixed bottom-6 right-6 w-12 h-12 bg-primary-green hover:bg-primary-dark text-white rounded-full flex items-center justify-center shadow-lg transition-all duration-300 hover:scale-110"
+        className="fixed bottom-6 right-6 w-12 h-12 bg-black hover:bg-primary-dark text-white rounded-full flex items-center justify-center shadow-lg transition-all duration-300 hover:scale-110"
         aria-label="Back to top"
       >
         ↑
