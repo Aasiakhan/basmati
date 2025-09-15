@@ -1,7 +1,3 @@
-
-
-
-
 "use client";
 import { useState, useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
@@ -13,6 +9,7 @@ import {
   Twitter,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
 } from "lucide-react";
 
 const Hero = () => {
@@ -21,6 +18,7 @@ const Hero = () => {
 
   // Header state
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isProductsDropdownOpen, setIsProductsDropdownOpen] = useState(false);
 
   // Hero state
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -31,6 +29,16 @@ const Hero = () => {
     "PRODUCTS",
     "FACTORY TOUR",
     "CONTACT US",
+  ];
+
+  // Products dropdown items
+  const productItems = [
+    "KAALAR RICE",
+    "PINK SALT",
+    "KAALAR B.N. SPICES",
+    "KAALAR PICKLE",
+    "KAALAR VERMICELLI",
+    "KAALAR COOKING OIL"
   ];
 
   const slides = [
@@ -113,7 +121,7 @@ const Hero = () => {
     setTimeout(() => setIsAnimating(false), 800);
   };
 
-  const handleNavigation = (item: any) => {
+  const handleNavigation = (item:any) => {
     console.log(item);
 
     if (item === "FACTORY TOUR") {
@@ -127,6 +135,19 @@ const Hero = () => {
     if (item === "CONTACT US"){
       router.push("/contact-us");
     }
+
+    if (item === "PRODUCTS") {
+      router.push("/products");
+    }
+  };
+
+  const handleProductNavigation = (productItem:any) => {
+    console.log("Product selected:", productItem);
+    // Close dropdown
+    setIsProductsDropdownOpen(false);
+    // Navigate to specific product page
+    const productSlug = productItem.toLowerCase().replace(/\s+/g, '-');
+    router.push(`/products/${productSlug}`);
   };
 
   // Auto-play functionality - only for home page
@@ -136,6 +157,20 @@ const Hero = () => {
       return () => clearInterval(interval);
     }
   }, [pathname]);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event:any) => {
+      if (!event.target.closest('.products-dropdown')) {
+        setIsProductsDropdownOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
 
   const currentSlideData = slides[currentSlide];
   const isContactPage = pathname === "/contact-us" || pathname === "/contact";
@@ -186,17 +221,56 @@ const Hero = () => {
             {/* Desktop Navigation */}
             <nav className="hidden lg:flex items-center space-x-8">
               {navItems.map((item, index) => (
-                <span
-                  key={item}
-                  onClick={() => handleNavigation(item)}
-                  className={`cursor-pointer text-sm font-semibold text-white hover:text-yellow-400 transition-colors duration-300 relative group ${
-                    (item === "HOME" && pathname === "/") || 
-                    (item === "CONTACT US" && isContactPage) ? "text-yellow-400" : ""
-                  }`}
-                >
-                  {item}
-                  <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-yellow-400 group-hover:w-full transition-all duration-300"></span>
-                </span>
+                <div key={item} className="relative products-dropdown">
+                  {item === "PRODUCTS" ? (
+                    // Products with dropdown
+                    <div className="relative">
+                      <button
+                        onClick={() => setIsProductsDropdownOpen(!isProductsDropdownOpen)}
+                        className={`cursor-pointer text-sm font-semibold text-white hover:text-yellow-400 transition-colors duration-300 relative group flex items-center space-x-1 ${
+                          pathname.includes("/products") ? "text-yellow-400" : ""
+                        }`}
+                      >
+                        <span>{item}</span>
+                        <ChevronDown 
+                          size={16} 
+                          className={`transition-transform duration-300 ${
+                            isProductsDropdownOpen ? "rotate-180" : ""
+                          }`} 
+                        />
+                        <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-yellow-400 group-hover:w-full transition-all duration-300"></span>
+                      </button>
+
+                      {/* Dropdown Menu */}
+                      {isProductsDropdownOpen && (
+                        <div className="absolute top-full left-0 mt-2 w-56 bg-white rounded-md shadow-lg border border-gray-200 py-2 z-50">
+                          {productItems.map((productItem, productIndex) => (
+                            <button
+                              key={productIndex}
+                              onClick={() => handleProductNavigation(productItem)}
+                              className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-green-600 transition-colors duration-200"
+                            >
+                              {productItem}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    // Regular navigation items
+                    <span
+                      onClick={() => handleNavigation(item)}
+                      className={`cursor-pointer text-sm font-semibold text-white hover:text-yellow-400 transition-colors duration-300 relative group ${
+                        (item === "HOME" && pathname === "/") || 
+                        (item === "CONTACT US" && isContactPage) || 
+                        (item === "FACTORY TOUR" && pathname === "/factory-tour") ? "text-yellow-400" : ""
+                      }`}
+                    >
+                      {item}
+                      <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-yellow-400 group-hover:w-full transition-all duration-300"></span>
+                    </span>
+                  )}
+                </div>
               ))}
             </nav>
 
@@ -242,19 +316,60 @@ const Hero = () => {
             <div className="lg:hidden bg-black/90 backdrop-blur-md border-t border-white/20 rounded-b-lg">
               <nav className="py-6 space-y-4">
                 {navItems.map((item, index) => (
-                  <span
-                    key={item}
-                    onClick={() => {
-                      handleNavigation(item);
-                      setIsMenuOpen(false);
-                    }}
-                    className={`cursor-pointer block text-sm font-medium px-4 py-2 text-white hover:text-yellow-400 hover:bg-white/10 rounded transition-colors duration-300 ${
-                      (item === "HOME" && pathname === "/") || 
-                      (item === "CONTACT US" && isContactPage) ? "text-yellow-400 bg-white/10" : ""
-                    }`}
-                  >
-                    {item}
-                  </span>
+                  <div key={item}>
+                    {item === "PRODUCTS" ? (
+                      // Products with mobile dropdown
+                      <div>
+                        <button
+                          onClick={() => setIsProductsDropdownOpen(!isProductsDropdownOpen)}
+                          className={`w-full flex items-center justify-between text-sm font-medium px-4 py-2 text-white hover:text-yellow-400 hover:bg-white/10 rounded transition-colors duration-300 ${
+                            pathname.includes("/products") ? "text-yellow-400 bg-white/10" : ""
+                          }`}
+                        >
+                          <span>{item}</span>
+                          <ChevronDown 
+                            size={16} 
+                            className={`transition-transform duration-300 ${
+                              isProductsDropdownOpen ? "rotate-180" : ""
+                            }`} 
+                          />
+                        </button>
+                        
+                        {/* Mobile Dropdown Items */}
+                        {isProductsDropdownOpen && (
+                          <div className="ml-4 mt-2 space-y-2">
+                            {productItems.map((productItem, productIndex) => (
+                              <button
+                                key={productIndex}
+                                onClick={() => {
+                                  handleProductNavigation(productItem);
+                                  setIsMenuOpen(false);
+                                }}
+                                className="block w-full text-left text-sm px-4 py-2 text-gray-300 hover:text-yellow-400 hover:bg-white/10 rounded transition-colors duration-300"
+                              >
+                                {productItem}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      // Regular mobile navigation items
+                      <span
+                        onClick={() => {
+                          handleNavigation(item);
+                          setIsMenuOpen(false);
+                        }}
+                        className={`cursor-pointer block text-sm font-medium px-4 py-2 text-white hover:text-yellow-400 hover:bg-white/10 rounded transition-colors duration-300 ${
+                          (item === "HOME" && pathname === "/") || 
+                          (item === "CONTACT US" && isContactPage) || 
+                          (item === "FACTORY TOUR" && pathname === "/factory-tour") ? "text-yellow-400 bg-white/10" : ""
+                        }`}
+                      >
+                        {item}
+                      </span>
+                    )}
+                  </div>
                 ))}
 
                 {/* Mobile Social Links */}
